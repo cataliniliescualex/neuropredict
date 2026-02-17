@@ -1,62 +1,65 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NeuroPredict Discovery Engine</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2rem auto; max-width: 960px; line-height: 1.4; color: #1f2937; }
+        h1 { margin-bottom: 0.5rem; }
+        .pillars { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0 2rem; }
+        .card { border: 1px solid #d1d5db; border-radius: 10px; padding: 1rem; background: #f9fafb; }
+        form { display: flex; gap: 0.75rem; margin-bottom: 1.5rem; }
+        input { flex: 1; padding: 0.6rem; border-radius: 8px; border: 1px solid #9ca3af; }
+        button { padding: 0.6rem 1rem; border: 0; border-radius: 8px; background: #2563eb; color: white; cursor: pointer; }
+        .result { border-left: 4px solid #2563eb; padding: 0.75rem 1rem; margin-bottom: 1rem; background: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+        ul { margin-top: 0.4rem; }
+        .muted { color: #6b7280; }
+    </style>
+</head>
 <body>
+    <h1>NeuroPredict: Hidden Gem Science to Perfect Push</h1>
+    <p class="muted">Find under-the-radar scientific breakthroughs and instantly generate social-ready posting strategy for TikTok, Reels, and Shorts.</p>
 
-<p>Draw a digit:</p>
+    <section class="pillars">
+        <div class="card">
+            <h2>The Proactive Discovery Engine (The What)</h2>
+            <p>Scans primary scientific sources like arXiv and PubMed to surface visualizable breakthroughs in physics, biology, and space before they trend mainstream.</p>
+        </div>
+        <div class="card">
+            <h2>The Algorithmic Strategy Engine (The How)</h2>
+            <p>Builds a "Perfect Push" plan for 2026 short-video algorithms with retention hooks, Social SEO cues, and semantic hashtags that avoid spam-like patterns.</p>
+        </div>
+    </section>
 
-<canvas id="digitCanvas" width="280" height="280" style="border:1px solid #d3d3d3;">
-Your browser does not support the HTML5 canvas tag.
-</canvas>
+    <form method="POST">
+        <input name="topic" value="{{ topic }}" placeholder="Try: quantum biology, exoplanet atmospheres, CRISPR" />
+        <button type="submit">Discover + Generate Strategy</button>
+    </form>
 
-<button onclick="submitForm()">Submit</button>
+    {% if records %}
+        {% for item in records %}
+            <article class="result">
+                <h3>{{ item.discovery.title }}</h3>
+                <p class="muted"><strong>Source:</strong> {{ item.discovery.source }} · <a href="{{ item.discovery.link }}" target="_blank">Open paper</a></p>
+                <p>{{ item.discovery.summary }}</p>
 
-<p>Prediction: {{ prediction }}</p>
+                <h4>Retention Hooks</h4>
+                <ul>
+                    {% for hook in item.strategy.retention_hooks %}
+                        <li>{{ hook }}</li>
+                    {% endfor %}
+                </ul>
 
-<script>
-// JavaScript code to handle drawing on the canvas
-var canvas = document.getElementById('digitCanvas');
-var ctx = canvas.getContext('2d');
-var drawing = false;
+                <h4>Social SEO Keywords</h4>
+                <p>{{ item.strategy.social_seo | join(', ') }}</p>
 
-canvas.addEventListener('mousedown', function(e) {
-    drawing = true;
-    draw(e.pageX - canvas.offsetLeft, e.pageY - canvas.offsetTop, false);
-});
-
-canvas.addEventListener('mousemove', function(e) {
-    draw(e.pageX - canvas.offsetLeft, e.pageY - canvas.offsetTop, drawing);
-});
-
-canvas.addEventListener('mouseup', function() {
-    drawing = false;
-});
-
-function draw(x, y, isDrawing) {
-    if (!isDrawing) {
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-    } else {
-        ctx.lineTo(x, y);
-        ctx.stroke();
-    }
-}
-
-function submitForm() {
-    // Convert the drawn image to base64
-    var dataUrl = canvas.toDataURL();
-    
-    // Create a form and append the base64 image data
-    var form = document.createElement('form');
-    form.method = 'POST';
-    form.appendChild(document.createElement('input'));
-    form.children[0].name = 'canvasData';
-    form.children[0].value = dataUrl;
-    
-    // Submit the form
-    document.body.appendChild(form);
-    form.submit();
-}
-</script>
-
+                <h4>Semantic Hashtags</h4>
+                <p>{{ item.strategy.semantic_hashtags | join(' ') }}</p>
+            </article>
+        {% endfor %}
+    {% elif request.method == 'POST' %}
+        <p>No discoveries found right now. Try a broader topic query.</p>
+    {% endif %}
 </body>
 </html>
